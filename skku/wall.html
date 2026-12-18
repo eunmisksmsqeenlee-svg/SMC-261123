@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="common.css?v=20261219a">
+<link rel="stylesheet" href="common.css?v=20261219b">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 /* 대형 화면: 왼쪽 위 제목, 오른쪽 위 QR, 쪽지는 아래에서 떠올라 가운데에서 떠다녀요 */
@@ -118,21 +118,24 @@ body.idle,body.idle *{cursor:none}
   white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
   text-shadow:0 2px 28px rgba(0,0,0,.18);
 }
-/* 운영진이 고른 사연: 긴 글은 글자를 줄여 맞추고, 그래도 넘치면 천천히 위로 흘러가요 */
+/* 운영진이 고른 사연: 흘러가지 않고 한 화면에 다 보이게 — 글자 크기와 단 수를 화면에 맞춰 골라요.
+   아주 긴 사연만 쪽으로 나누고, 쪽은 운영진이 넘겨요(자동으로 넘어가지 않아요) */
 .notice-scroll{max-width:min(1500px,100%);min-width:0}
 .notice-kicker{margin:0;font:700 clamp(15px,1.4vw,28px)/1.2 var(--f-ui);letter-spacing:.06em;color:var(--glow)}
 .notice-by{margin:0;font:600 clamp(16px,1.5vw,30px)/1.3 var(--f-ui);color:var(--nt,#fff);opacity:.85}
-.notice.story{padding:7vh 9vw;gap:clamp(12px,2vh,26px)}
-.notice.story .notice-scroll{width:min(1500px,100%);max-height:var(--story-box,62vh);overflow:hidden}
+.notice-page{margin:0;font:700 clamp(13px,1.05vw,20px)/1 var(--f-ui);letter-spacing:.08em;color:var(--nt,#fff);opacity:.8;
+  padding:.45em 1em;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor}
+.notice.story{padding:6vh 8vw;gap:clamp(10px,1.7vh,22px)}
+.notice.story .notice-scroll{width:var(--story-w,100%);max-width:100%;overflow:hidden}
 .notice.story .notice-text{
-  font-family:var(--f-ui);font-weight:700;font-size:var(--story-size,3vw);line-height:1.62;
+  font-family:var(--f-ui);font-weight:700;font-size:var(--story-size,3vw);line-height:var(--story-lh,1.55);
   text-align:left;text-wrap:pretty;width:100%;max-width:none;
+  column-count:var(--story-cols,1);column-gap:var(--story-gap,48px);column-fill:balance;
 }
+.notice.story.cols .notice-text{column-rule:1px solid rgba(255,255,255,.22)}
 .notice.story.short .notice-text{text-align:center;text-wrap:balance}
-.notice.story.rolling .notice-scroll{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 93%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 93%,transparent)}
-.notice.story.rolling .notice-text{animation:storyRoll var(--roll-dur,40s) linear infinite}
-@keyframes storyRoll{0%,10%{transform:translateY(0)}90%,100%{transform:translateY(var(--roll-dist,0px))}}
-@media (prefers-reduced-motion:reduce){.notice.story.rolling .notice-text{animation-duration:calc(var(--roll-dur,40s) * 1.6)}}
+.notice.story.paged .notice-text{height:var(--story-h,auto);column-fill:auto;transform:translateX(var(--page-x,0px));transition:opacity .28s ease}
+.notice.story.paged .notice-text.turning{opacity:0}
 body.has-notice .notice-bg{opacity:1}
 body.has-notice .notice{opacity:1;transform:none}
 body.has-notice .masthead,body.has-notice .empty{opacity:0}
@@ -251,10 +254,15 @@ body.fs .ctrl{display:none}
              linear-gradient(90deg,transparent,var(--gold-soft) 18%,var(--gold-soft) 82%,transparent) center/100% 1px no-repeat;
 }
 .theme-gsic .notice-by{color:var(--title-cream)}
+.theme-gsic .notice.story.cols .notice-text{column-rule-color:rgba(199,162,93,.38)}
+.theme-gsic .notice-page{color:var(--glow)}
 .theme-gsic.has-notice .card .note{outline-color:transparent}
 .theme-gsic .d-hall,.theme-gsic .d-mtn{transition:opacity .8s ease}
 .theme-gsic.has-notice .d-hall{opacity:.16}   /* 공지·사연 글씨가 잘 보이게 명륜당·산을 흐리게 */
 .theme-gsic.has-notice .d-mtn{opacity:.28}
+.theme-gsic .d-pine,.theme-gsic .d-cloud{transition:opacity .8s ease}
+.theme-gsic.has-story .d-pine{opacity:.14}   /* 사연은 글이 화면을 넓게 쓰니 소나무·구름을 더 흐리게 */
+.theme-gsic.has-story .d-cloud{opacity:.12}
 .theme-gsic.has-notice .foot b{color:#fff}
 /* QR 크게 보기 */
 .theme-gsic .bigqr h2{font-weight:800;color:var(--title-cream)}
@@ -312,6 +320,7 @@ body.fs .ctrl{display:none}
     <p class="notice-kicker" id="notice-kicker" hidden>💌 보내 주신 사연</p>
     <div class="notice-scroll" id="notice-scroll"><p class="notice-text" id="notice-text"><span class="q-mark" id="notice-q" hidden>Q.</span><span id="notice-body"></span></p></div>
     <p class="notice-by" id="notice-by" hidden></p>
+    <p class="notice-page" id="notice-page" hidden></p>
   </div>
 
   <p class="wall-note" id="wall-note" hidden></p>
@@ -358,9 +367,9 @@ body.fs .ctrl{display:none}
   }, 12000);
 </script>
 <script type="module">
-import { EVENT } from "./config.js?v=20261219a";
-import { configured, app, db, SDK, collection, doc, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261219a";
-import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex, STORY_ON, STORY_DOC } from "./shared.js?v=20261219a";
+import { EVENT } from "./config.js?v=20261219b";
+import { configured, app, db, SDK, collection, doc, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261219b";
+import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex, STORY_ON, STORY_DOC } from "./shared.js?v=20261219b";
 
 window.__wallReady = true;
 applyTheme();
@@ -573,11 +582,12 @@ let story = null;  // 운영진이 고른 사연 { text, name } — 떠 있는 �
 function paintNotice() {
   const el = $("notice");
   if (!story && !notice) {
-    body.classList.remove("has-notice");
+    body.classList.remove("has-notice", "has-story");
     setTimeout(() => {
       if (notice || story) return;
       el.hidden = true;
-      el.classList.remove("story", "rolling", "short");
+      el.classList.remove("story", "cols", "paged", "short");
+      $("notice-page").hidden = true;
       delete body.dataset.notice;
     }, 900);
     return;
@@ -597,34 +607,94 @@ function paintNotice() {
     $("notice-q").hidden = d.noticeType !== "qna";
     $("notice-kicker").hidden = true;
     $("notice-by").hidden = true;
-    el.classList.remove("story", "rolling", "short");
+    $("notice-page").hidden = true;
+    el.classList.remove("story", "cols", "paged", "short");
   }
+  body.classList.toggle("has-story", Boolean(story));
   el.hidden = false;
   void el.offsetWidth; // 숨김을 푼 뒤 한 박자 쉬고 서서히 나타나게
   body.classList.add("has-notice");
   if (story) fitStory();
 }
-// 사연 글자 크기 맞추기: 크게 시작해서 화면에 들어올 때까지 줄이고, 최소 크기에서도 넘치면 천천히 흘려요
+// 사연 맞추기: 1·2·3단 중에서 글자가 가장 크게 보이는 배치를 골라 한 화면에 다 보이게 해요.
+// 가장 작은 글자로도 안 들어가는 아주 긴 사연만 쪽으로 나눠요 (운영진이 쪽을 넘겨요)
+let storyPages = 1, pageLocal = 0;
+function storyRoom(el, wrap) {
+  const cs = getComputedStyle(el);
+  const gap = parseFloat(cs.rowGap) || 0;
+  let h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  for (const c of el.children) {
+    if (c === wrap || c.hidden || getComputedStyle(c).display === "none") continue;
+    h -= c.offsetHeight + gap;
+  }
+  return Math.floor(h - 4);
+}
 function fitStory() {
-  const el = $("notice"), text = $("notice-text");
+  const el = $("notice"), text = $("notice-text"), wrap = $("notice-scroll"), pg = $("notice-page");
   if (!story || !el.classList.contains("story")) return;
-  el.classList.remove("rolling", "short");
-  const box = Math.round(innerHeight * 0.6);
-  el.style.setProperty("--story-box", box + "px");
-  const min = Math.max(20, innerWidth * 0.0165);
-  let size = Math.min(innerWidth * 0.036, 84);
-  for (let i = 0; i < 40; i++) {
+  el.classList.remove("cols", "paged", "short");
+  pg.hidden = true;
+  text.classList.remove("turning");
+  el.style.removeProperty("--page-x");
+  const cs = getComputedStyle(el);
+  const width = Math.floor(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  el.style.setProperty("--story-w", width + "px");
+  let room = storyRoom(el, wrap);
+  const max = Math.min(innerWidth * 0.036, innerHeight * 0.075);
+  const min = Math.max(18, Math.min(innerWidth * 0.011, innerHeight * 0.02));
+  const colGap = Math.max(32, width * 0.035);
+  el.style.setProperty("--story-gap", colGap + "px");
+  const set = (cols, size) => {
+    el.style.setProperty("--story-cols", cols);
+    el.style.setProperty("--story-lh", cols > 1 ? 1.5 : 1.55);
     el.style.setProperty("--story-size", size + "px");
-    if (text.offsetHeight <= box || size <= min) break;
-    size = Math.max(min, size * 0.93);
+  };
+  const fits = (cols, size) => { set(cols, size); return text.offsetHeight <= room; };
+  const maxCols = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
+  let best = null;
+  for (let cols = 1; cols <= maxCols; cols++) {
+    if (!fits(cols, min)) continue;
+    let lo = min, hi = max;
+    if (fits(cols, hi)) lo = hi;
+    else for (let i = 0; i < 14 && hi - lo > 0.5; i++) { const mid = (lo + hi) / 2; if (fits(cols, mid)) lo = mid; else hi = mid; }
+    // 단을 늘리는 건 글자가 확실히(10% 넘게) 커질 때만
+    if (!best || lo > best.size * 1.1) best = { cols, size: lo };
   }
-  if (text.offsetHeight <= size * 1.62 * 3.3) el.classList.add("short");
-  const over = text.offsetHeight - box;
-  if (over > 4) {
-    el.style.setProperty("--roll-dist", -over + "px");
-    el.style.setProperty("--roll-dur", Math.max(16, over / 24 / 0.8).toFixed(1) + "s"); // 1초에 약 24px
-    el.classList.add("rolling");
+  if (best) {
+    set(best.cols, best.size);
+    el.classList.toggle("cols", best.cols > 1);
+    if (best.cols === 1 && text.offsetHeight <= best.size * 1.55 * 3.3) el.classList.add("short");
+    storyPages = 1;
+    return;
   }
+  // 아주 긴 사연: 가장 작은 글자 + 가장 많은 단으로 나누고, 넘치는 부분은 다음 쪽으로
+  pg.hidden = false;
+  pg.textContent = "1 / 9";
+  room = storyRoom(el, wrap);
+  set(maxCols, min);
+  el.style.setProperty("--story-h", room + "px");
+  el.classList.add("paged");
+  el.classList.toggle("cols", maxCols > 1);
+  const step = width + colGap;
+  storyPages = Math.max(1, Math.round((wrap.scrollWidth + colGap) / step + 0.49));
+  showStoryPage(false);
+}
+function showStoryPage(fade = true) {
+  const el = $("notice"), text = $("notice-text"), pg = $("notice-page");
+  if (!story || !el.classList.contains("paged")) return;
+  const n = storyPages;
+  const i = ((((story.page || 0) + pageLocal) % n) + n) % n;
+  const apply = () => {
+    const width = parseFloat(el.style.getPropertyValue("--story-w")) || 0;
+    const gap = parseFloat(el.style.getPropertyValue("--story-gap")) || 0;
+    el.style.setProperty("--page-x", -(i * (width + gap)) + "px");
+    pg.textContent = `${i + 1} / ${n}`;
+    text.classList.remove("turning");
+  };
+  if (!fade || pg.textContent === `${i + 1} / ${n}`) { apply(); return; }
+  text.classList.add("turning");
+  clearTimeout(showStoryPage.t);
+  showStoryPage.t = setTimeout(apply, 280);
 }
 addEventListener("resize", () => { clearTimeout(fitStory.t); fitStory.t = setTimeout(fitStory, 200); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitStory());
@@ -644,10 +714,14 @@ function watchStory() {
   onSnapshot(doc(db, "config", STORY_DOC), (snap) => {
     const d = snap.exists() ? snap.data() : null;
     const next = d && d.on === true && typeof d.text === "string" && d.text.trim()
-      ? { text: d.text, name: typeof d.name === "string" && d.name !== "익명" ? d.name : "", key: String(d.storyId || "") + ":" + (d.at && d.at.toMillis ? d.at.toMillis() : 0) }
+      ? { text: d.text, name: typeof d.name === "string" && d.name !== "익명" ? d.name : "", page: Number.isInteger(d.page) ? d.page : 0, key: String(d.storyId || "") + ":" + (d.at && d.at.toMillis ? d.at.toMillis() : 0) }
       : null;
-    if ((next && next.key) === (story && story.key)) return;
+    if ((next && next.key) === (story && story.key)) {
+      if (next && next.page !== story.page) { story.page = next.page; showStoryPage(); } // 운영진이 쪽을 넘겼어요
+      return;
+    }
     story = next;
+    pageLocal = 0;
     paintNotice();
   }, (e) => console.error(e));
 }
@@ -732,6 +806,10 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "f" || e.key === "F") toggleFull();
   else if (e.key === "q" || e.key === "Q") toggleBigQR();
   else if (e.key === "Escape" && !$("bigqr").hidden) toggleBigQR(false);
+  else if (story && storyPages > 1 && ["ArrowRight", "PageDown", "ArrowLeft", "PageUp"].includes(e.key)) {
+    pageLocal += e.key === "ArrowRight" || e.key === "PageDown" ? 1 : -1; // 대형 화면 PC에서 화살표로도 쪽을 넘길 수 있어요
+    showStoryPage();
+  }
 });
 
 let wakeLock = null;
