@@ -6,8 +6,8 @@
 <title>올해의 한마디 · 메시지월</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="common.css?v=20261007t">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="common.css?v=20261130a">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 /* 대형 화면: 왼쪽 위 제목, 오른쪽 위 QR, 쪽지는 아래에서 떠올라 가운데에서 떠다녀요 */
@@ -161,6 +161,81 @@ body.fs .ctrl{display:none}
 .setup #overlay-login{background:transparent;color:var(--ink);border-color:var(--field-line)}
 .overlay{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:var(--scrim)}
 
+
+/* ================= 학교 테마 "gsic" — 정보통신대학원의 날 PPT 분위기 =================
+   위치(%)와 투명도는 PPT 원본 배치를 그대로 따랐어요 */
+.deco{display:none}
+.theme-gsic{--gutter:clamp(28px,4.2vw,84px);--u:max(.5px,.0525vw);--f-notice:var(--f-display)}
+.theme-gsic .deco{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+:where(.theme-gsic .deco) > span{position:absolute;display:block;background:center/100% 100% no-repeat}
+.theme-gsic #sky{opacity:.4}
+/* 아래쪽 어둠 · 산 · 명륜당 */
+.theme-gsic .d-shade{left:0;right:0;top:59.5%;bottom:0;background:linear-gradient(to bottom,rgba(3,25,6,0),rgba(3,25,6,.5))}
+.theme-gsic .d-hall{left:27.3%;top:61.1%;width:45.5%;height:34.1%;background-image:url("gsic/hall.png");background-size:contain;background-position:center bottom;opacity:.4}
+.theme-gsic .d-mtn{opacity:.43}
+.theme-gsic .m1{left:22.7%;top:84.8%;width:21.5%;height:10.7%;background-image:url("gsic/mtn-1.png")}
+.theme-gsic .m2{left:58.3%;top:84.8%;width:21.5%;height:12.6%;background-image:url("gsic/mtn-2.png")}
+.theme-gsic .m3{left:2%;top:81.9%;width:26.6%;height:14.5%;background-image:url("gsic/mtn-3.png")}
+.theme-gsic .m4{left:40.5%;top:86.5%;width:21.5%;height:9.7%;background-image:url("gsic/mtn-4.png")}
+.theme-gsic .m5{left:76.2%;top:81.9%;width:22.9%;height:14.5%;background-image:url("gsic/mtn-5.png")}
+/* 구름 (천천히 흘러가요) */
+.theme-gsic .d-cloud{animation:drift var(--dd,18s) ease-in-out infinite alternate}
+.theme-gsic .c1{left:19.4%;top:11%;width:6.6%;aspect-ratio:2.625;background-image:url("gsic/cloud-1.svg");opacity:.21;--dd:19s}
+.theme-gsic .c2{left:92.6%;top:69.1%;width:6.5%;aspect-ratio:1.531;background-image:url("gsic/cloud-2.svg");opacity:.21;--dd:23s}
+.theme-gsic .c3{left:84.2%;top:49.9%;width:6.7%;aspect-ratio:2.481;background-image:url("gsic/cloud-3.svg");opacity:.19;--dd:17s}
+.theme-gsic .c4{left:69.5%;top:80.1%;width:6.1%;aspect-ratio:1.828;background-image:url("gsic/cloud-4.svg");opacity:.12;--dd:21s}
+.theme-gsic .c5{left:66.3%;top:69.6%;width:6.1%;aspect-ratio:1.671;background-image:url("gsic/cloud-5.svg");opacity:.12;--dd:25s}
+.theme-gsic .c6{left:88.2%;top:20.1%;width:6.1%;aspect-ratio:2.388;background-image:url("gsic/cloud-6.svg");opacity:.12;--dd:20s}
+.theme-gsic .c7{left:7.9%;top:56.2%;width:7.3%;aspect-ratio:2.414;background-image:url("gsic/cloud-7.svg");opacity:.19;--dd:22s}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+/* 소나무 */
+.theme-gsic .p1{left:2%;top:8.4%;width:6.1%;aspect-ratio:1.526;background-image:url("gsic/pine-1.svg")}
+.theme-gsic .p2{left:2%;top:8.4%;width:10.4%;aspect-ratio:1.46;background-image:url("gsic/pine-2.svg")}
+.theme-gsic .p3{left:2%;top:17.5%;width:8.6%;aspect-ratio:2.26;background-image:url("gsic/pine-3.svg")}
+/* 금색 두 줄 테두리 + 모서리 창살 */
+.theme-gsic .d-frame{left:.4%;top:1.5%;right:.3%;bottom:1.6%;background:none}
+.theme-gsic .d-frame::before,.theme-gsic .d-frame::after{content:"";position:absolute;border:solid #c4a275}
+.theme-gsic .d-frame::before{inset:calc(var(--u) * 13);border-width:max(1px,calc(var(--u) * 1))}
+.theme-gsic .d-frame::after{inset:calc(var(--u) * 25);border-width:max(1px,calc(var(--u) * 2))}
+.theme-gsic .d-frame i{position:absolute;width:calc(var(--u) * 39);height:calc(var(--u) * 39);background:url("gsic/corner.svg") center/100% 100% no-repeat}
+.theme-gsic .d-frame .tl{left:0;top:0}
+.theme-gsic .d-frame .tr{right:0;top:0;transform:scaleX(-1)}
+.theme-gsic .d-frame .bl{left:0;bottom:0;transform:scaleY(-1)}
+.theme-gsic .d-frame .br{right:0;bottom:0;transform:scale(-1,-1)}
+/* 학교 로고: 맨 아래 줄 오른쪽 */
+.theme-gsic .d-logo{right:var(--gutter);bottom:calc(env(safe-area-inset-bottom,0px) + 1.6vh + var(--u) * 25 + 12px);height:clamp(18px,1.55vw,32px);aspect-ratio:2.176;background-image:url("gsic/logo-gsic.png");background-size:contain}
+.theme-gsic .foot{
+  padding:10px calc(var(--gutter) + clamp(18px,1.55vw,32px) * 2.176 + 16px) calc(env(safe-area-inset-bottom,0px) + 1.6vh + var(--u) * 25 + 12px) var(--gutter);
+  align-items:center;
+}
+.theme-gsic .foot b{color:var(--title-cream)}
+/* 제목: 가운데, 명조 굵게, 아래에 금색 선 */
+.theme-gsic .masthead{left:50%;transform:translateX(-50%);width:max-content;max-width:min(1040px,54%);justify-items:center;text-align:center}
+.theme-gsic .masthead .brand-row{justify-content:center}
+.theme-gsic .title{font-weight:800;font-size:clamp(34px,4.6vw,90px);color:var(--title-cream);letter-spacing:-.005em}
+.theme-gsic .title::after,.theme-gsic .notice-text::after{
+  content:"";display:block;width:min(30vw,560px);max-width:100%;height:7px;margin:.32em auto 0;
+  background:radial-gradient(circle,var(--gold) 0 2.4px,transparent 3px) center/7px 7px no-repeat,
+             linear-gradient(90deg,transparent,var(--gold-soft) 18%,var(--gold-soft) 82%,transparent) center/100% 1px no-repeat;
+}
+.theme-gsic .sub{color:var(--mist);font-size:clamp(14px,1.15vw,22px)}
+/* QR: 한지색 바탕 + 금색 두 줄 테두리 */
+.theme-gsic .qr{background:#fffdf6;border-radius:3px;box-shadow:0 0 0 1px var(--gold-soft),0 0 0 6px rgba(6,30,14,.75),0 0 0 7px var(--gold-soft),0 16px 44px var(--shadow)}
+.theme-gsic .qr span{color:#0c3c1d}
+.theme-gsic .empty{font-family:var(--f-display);font-weight:700;color:var(--title-cream);opacity:.5}
+/* 핀으로 고정된 쪽지 표시도 반짝이로 */
+.theme-gsic .card.pinned .note::before{background:url("gsic/sparkle.svg") center/contain no-repeat;opacity:1;filter:brightness(1.3) drop-shadow(0 0 6px rgba(199,162,93,.8))}
+/* 공지: PPT의 '순서 제목' 장면처럼 — 초록 바탕은 그대로, 테두리·소나무·산은 보이게 */
+.theme-gsic .notice-bg{background:linear-gradient(90deg,rgba(12,60,29,.9) 7%,rgba(6,30,14,.95) 50%,rgba(12,60,29,.9) 92%)}
+.theme-gsic .notice-text{font-weight:800;color:#ffffff;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.theme-gsic.has-notice .card .note{outline-color:transparent}
+.theme-gsic.has-notice .foot b{color:#fff}
+/* QR 크게 보기 */
+.theme-gsic .bigqr h2{font-weight:800;color:var(--title-cream)}
+.theme-gsic .bigqr .frame{background:#fffdf6;border-radius:4px;box-shadow:0 0 0 1px var(--gold-soft),0 0 0 8px rgba(6,30,14,.8),0 0 0 9px var(--gold-soft),0 20px 60px var(--shadow)}
+.theme-gsic .bigqr p{color:var(--mist)}
+@media (prefers-reduced-motion:reduce){.theme-gsic .d-cloud{animation:none}}
+
 @media (max-width:560px){
   .masthead{max-width:62%}
   .card{width:clamp(132px,42vw,200px)}
@@ -195,6 +270,15 @@ body.fs .ctrl{display:none}
   </div>
 
   <div class="notice-bg" aria-hidden="true"></div>
+  <div class="deco" aria-hidden="true">
+    <span class="d-shade"></span>
+    <span class="d-hall"></span>
+    <span class="d-mtn m3"></span><span class="d-mtn m1"></span><span class="d-mtn m4"></span><span class="d-mtn m2"></span><span class="d-mtn m5"></span>
+    <span class="d-cloud c1"></span><span class="d-cloud c2"></span><span class="d-cloud c3"></span><span class="d-cloud c4"></span><span class="d-cloud c5"></span><span class="d-cloud c6"></span><span class="d-cloud c7"></span>
+    <span class="d-frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>
+    <span class="d-pine p2"></span><span class="d-pine p1"></span><span class="d-pine p3"></span>
+    <span class="d-logo"></span>
+  </div>
   <div class="empty" id="empty" data-text="emptyWall">첫 메시지를 기다리고 있어요</div>
   <div class="layer" id="layer" aria-label="메시지 월"></div>
   <div class="notice" id="notice" role="status" aria-live="polite" hidden>
@@ -246,9 +330,9 @@ body.fs .ctrl{display:none}
   }, 12000);
 </script>
 <script type="module">
-import { EVENT } from "./config.js?v=20261007t";
-import { configured, app, db, SDK, collection, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261007t";
-import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex } from "./shared.js?v=20261007t";
+import { EVENT } from "./config.js?v=20261130a";
+import { configured, app, db, SDK, collection, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261130a";
+import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex } from "./shared.js?v=20261130a";
 
 window.__wallReady = true;
 applyTheme();

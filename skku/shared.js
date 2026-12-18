@@ -1,5 +1,5 @@
 // 세 화면이 같이 쓰는 도구 (고칠 필요 없어요)
-import { EVENT } from "./config.js?v=20261007t";
+import { EVENT } from "./config.js?v=20261130a";
 
 export const COLORS = ["cream", "apricot", "mint", "sky", "lilac"];
 
@@ -8,6 +8,10 @@ export const COL = EVENT.collection || "messages";
 export const CFG_DOC = EVENT.configDoc || "wall";
 export const LOG_COL = COL + "_edits"; // 수정 이력 (지울 수 없어요)
 export const SHOW_MAX = 200;           // 화면에 띄울 수 있는 최대 글자 수 (운영진 작성·수정 포함)
+// 사연: 화면에는 뜨지 않고 운영진만 읽는 긴 글 (config.js의 story: true 일 때만)
+export const STORY_ON = EVENT.story === true;
+export const STORY_COL = COL + "_stories";
+export const STORY_MAX = 20000;        // 사실상 제한 없음 (A4 10장 이상). 보안 규칙과 같은 값
 export const NOTICE_COLORS = ["blue", "amber", "cream", "green", "wine"];
 export const NOTICE_NAMES = { blue: "삼성 블루", amber: "주황", cream: "크림", green: "초록", wine: "와인" };
 export const KINDS = Array.isArray(EVENT.kinds) ? EVENT.kinds.filter((k) => typeof k === "string" && k.trim()) : [];
@@ -18,9 +22,16 @@ export function moderationFrom(snap) {
   return v === undefined ? EVENT.defaultModeration === true : v === true;
 }
 
-// 화면 꾸밈(예: 병원 테마)을 body에 붙여요
+// 화면 꾸밈(예: 병원 테마 "smc", 학교 테마 "gsic")을 붙여요
+const THEME_BAR = { gsic: "#0c3c1d" }; // 휴대폰 주소창 색
 export function applyTheme() {
-  if (EVENT.theme) document.body.classList.add("theme-" + EVENT.theme);
+  if (!EVENT.theme) return;
+  const cls = "theme-" + EVENT.theme;
+  document.documentElement.classList.add(cls);
+  document.body.classList.add(cls);
+  const bar = THEME_BAR[EVENT.theme];
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (bar && meta) meta.setAttribute("content", bar);
 }
 
 export function lifetimeLabel() {

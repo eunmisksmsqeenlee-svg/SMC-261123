@@ -29,6 +29,12 @@ export const EVENT = {
   logo: "",             // 행사명 옆 로고 이미지 파일 이름 (예: "logo.png", 비우면 안 보여요)
   bottomLogo: "",       // 대형 화면 오른쪽 아래 로고 이미지 파일 이름
 
+  // 사연: 휴대폰에 긴 글 칸이 하나 더 생겨요 (글자 수 제한 없음, 대형 화면엔 안 뜨고 운영진만 봐요)
+  story: true,
+  storyLabel: "사연으로 남기고 싶은 말 (선택)",
+  storyGuide: "글자 수 제한 없이 마음껏 적어 주세요. 사연은 대형 화면에 뜨지 않고, 사연 소개 시간에 소개될 수 있어요.",
+  storyPlaceholder: "전하고 싶은 이야기를 자유롭게 적어 주세요",
+
   lifetimeSeconds: 120, // 메시지가 화면에 머무는 시간(초)
   maxLength: 80,        // 메시지 최대 글자 수 (최대 200)
   blockedWords: [],     // 보내지 못하게 막을 단어. 예: ["단어1", "단어2"]
@@ -40,6 +46,6 @@ export const EVENT = {
   configDoc: "wall",        // 띄우는 방식 설정 문서
   defaultModeration: false, // 처음 상태가 '확인 후 띄우기'인지
   privateRead: false,       // true면 메시지를 운영진 로그인으로만 볼 수 있어요
-  theme: "",                // 화면 꾸밈 (병원 버전은 "smc")
+  theme: "gsic",            // 화면 꾸밈 (병원 버전은 "smc", 학교 버전은 "gsic")
   operatorEmail: "staff@smc-261123.firebaseapp.com" // 운영 비밀번호 로그인용 계정 (Firebase에 같은 이름으로 만들어요)
 };

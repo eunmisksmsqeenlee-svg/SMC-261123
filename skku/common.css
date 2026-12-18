@@ -154,6 +154,43 @@ body[data-notice="wine"]{--nb:var(--notice-wine);--nt:#ffffff;--ghost:rgba(255,2
 .logo-box{display:inline-flex;align-items:center;background:#ffffff;border-radius:6px;padding:.3em .65em}
 .logo-box img{display:block;height:1.6em;width:auto;max-width:12em;object-fit:contain}
 
+/* ---------- 학교 테마 "gsic": 정보통신대학원의 날 PPT와 같은 분위기 ----------
+   짙은 초록 바탕 · 금색 선 · 명조체 제목 · 한지 쪽지 (그림 파일은 이 폴더의 gsic/ 안에 있어요) */
+.theme-gsic{
+  --night:#0c3c1d;--night-deep:#061e0e;
+  --gold:#c7a25d;--gold-soft:rgba(199,162,93,.55);--glow:#c7a25d;
+  --paper:#f6f1e1;--title-cream:#f3f4bb;
+  --ink:#1e2a20;--ink-soft:rgba(30,42,32,.66);
+  --mist:#a1bf9a;
+  --line:rgba(199,162,93,.32);--hover:rgba(199,162,93,.12);
+  --dock:rgba(6,30,14,.88);--scrim:rgba(3,14,7,.74);--shadow:rgba(0,0,0,.45);
+  --halo:rgba(199,162,93,.12);--halo-strong:rgba(199,162,93,.75);
+  --field:#fffdf6;--field-line:rgba(30,42,32,.22);
+  --note-cream:#f6f1e1;--note-apricot:#f2ded4;--note-mint:#dfe9d3;--note-sky:#d9e6ee;--note-lilac:#e7e0ee;
+  --notice-blue:#0c3c1d;
+  --f-display:"Nanum Myeongjo","Gowun Batang","AppleMyungjo","Batang",serif;
+  --f-ui:"Gowun Batang","Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --sky-bg:linear-gradient(90deg,#0c3c1d 7%,#061e0e 50%,#0c3c1d 92%);
+}
+/* 행사명: 금색 테두리 알약 + 양옆 반짝이 */
+.theme-gsic .eyebrow{
+  display:inline-flex;align-items:center;gap:.6em;justify-self:start;width:max-content;max-width:100%;
+  padding:.5em 1.15em;border:1px solid var(--gold-soft);border-radius:999px;
+  font-family:var(--f-ui);font-weight:400;letter-spacing:.06em;line-height:1.1;color:var(--gold);
+}
+.theme-gsic .eyebrow::before,.theme-gsic .eyebrow::after{content:"";flex:none;width:.95em;height:.95em;background:url("gsic/sparkle.svg") center/contain no-repeat}
+/* 쪽지: 테이프 대신 금빛 반짝이, 안쪽에 얇은 금색 선 (한지 느낌) */
+.theme-gsic .note{
+  border-radius:3px;
+  box-shadow:0 14px 34px var(--shadow),0 0 40px var(--halo);
+  outline:1px solid rgba(199,162,93,.6);outline-offset:-7px;
+}
+.theme-gsic .note::before{
+  top:calc(clamp(18px,1.5vw,30px) * -.5);width:clamp(18px,1.5vw,30px);height:clamp(18px,1.5vw,30px);border-radius:0;
+  transform:translateX(-50%);background:url("gsic/sparkle.svg") center/contain no-repeat;
+}
+.theme-gsic .note figcaption{color:rgba(30,42,32,.62)}
+
 @media (prefers-reduced-motion:reduce){
   .toast{animation:none}
 }

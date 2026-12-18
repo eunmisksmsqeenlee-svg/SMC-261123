@@ -7,8 +7,8 @@
 <title>메시지월 관리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="common.css?v=20261007t">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="common.css?v=20261130a">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 /* 관리 화면
@@ -119,6 +119,16 @@ body{min-height:100vh;background:var(--sky-bg)}
 .log .meta b{color:var(--paper);font-weight:600}
 .log .before{margin:0;font-size:13px;line-height:1.5;color:var(--mist);text-decoration:line-through;overflow-wrap:anywhere;white-space:pre-line}
 .log .after{margin:0;font-size:14px;line-height:1.5;color:var(--paper);overflow-wrap:anywhere;white-space:pre-line}
+
+/* ---------- 사연 ---------- */
+.stories{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.story-card{background:var(--paper);color:var(--ink);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.story-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 12.5px/1.3 var(--f-ui);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.story-meta b{color:var(--ink);font-size:14px}
+.story-msg{margin:0;font:500 13px/1.5 var(--f-ui);color:var(--ink-soft);overflow-wrap:anywhere}
+.story-text{margin:0;font:400 17px/1.75 var(--f-ui);white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+.story-actions{display:flex;gap:6px;justify-content:flex-end}
+.pill.story{background:#fbe7ef;color:#8b2d55}
 
 /* ---------- 운영진 글쓰기 ---------- */
 .compose{display:grid;gap:10px}
@@ -254,6 +264,7 @@ textarea.field-dark{resize:vertical;min-height:96px}
         <div class="tabs" role="tablist" aria-label="메시지 보기">
           <button type="button" role="tab" id="tab-pending" aria-controls="pending-panel" aria-selected="false">확인 대기 <span class="n" id="n-pending">0</span></button>
           <button type="button" role="tab" id="tab-recent" aria-controls="recent-panel" aria-selected="true">메시지 <span class="n" id="n-recent">0</span></button>
+          <button type="button" role="tab" id="tab-story" aria-controls="story-panel" aria-selected="false" hidden>사연 <span class="n" id="n-story">0</span></button>
           <button type="button" role="tab" id="tab-log" aria-controls="log-panel" aria-selected="false">수정 이력 <span class="n" id="n-log">0</span></button>
         </div>
         <div class="filters" id="filters" role="group" aria-label="메시지 종류로 보기" hidden></div>
@@ -266,6 +277,12 @@ textarea.field-dark{resize:vertical;min-height:96px}
         <div class="tab-panel" id="recent-panel" role="tabpanel" aria-labelledby="tab-recent">
           <ul class="list" id="recent-list"></ul>
           <p class="empty" id="recent-empty">아직 메시지가 없어요</p>
+        </div>
+
+        <div class="tab-panel" id="story-panel" role="tabpanel" aria-labelledby="tab-story" hidden>
+          <p class="help">참여자가 보낸 사연이에요. 대형 화면에는 뜨지 않고 운영진만 볼 수 있어요. 엑셀(CSV)에는 '사연' 칸으로 함께 담겨요.</p>
+          <ul class="stories" id="story-list"></ul>
+          <p class="empty" id="story-empty">아직 사연이 없어요</p>
         </div>
 
         <div class="tab-panel" id="log-panel" role="tabpanel" aria-labelledby="tab-log" hidden>
@@ -351,12 +368,12 @@ textarea.field-dark{resize:vertical;min-height:96px}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script type="module">
-import { EVENT } from "./config.js?v=20261007t";
+import { EVENT } from "./config.js?v=20261130a";
 import {
   configured, app, db, SDK,
   collection, doc, query, orderBy, limit, onSnapshot, updateDoc, setDoc, getDocs, writeBatch, serverTimestamp
-} from "./firebase.js?v=20261007t";
-import { applyText, applyTheme, participantUrl, drawQR, makeToast, timeText, lifetimeLabel, COL, CFG_DOC, LOG_COL, SHOW_MAX, KINDS, kindIndex, moderationFrom, OPERATOR_EMAIL, isOperator, authErrorText } from "./shared.js?v=20261007t";
+} from "./firebase.js?v=20261130a";
+import { applyText, applyTheme, participantUrl, drawQR, makeToast, timeText, lifetimeLabel, COL, CFG_DOC, LOG_COL, SHOW_MAX, KINDS, kindIndex, moderationFrom, OPERATOR_EMAIL, isOperator, authErrorText, STORY_ON, STORY_COL } from "./shared.js?v=20261130a";
 
 applyTheme();
 applyText();
@@ -408,12 +425,20 @@ $("qr-save").addEventListener("click", () => {
 // ---------- 상태 ----------
 let rows = [];
 let logs = [];
+let stories = [];          // 사연 (운영진만 읽어요)
+let storyByMsg = new Map(); // 메시지 id → 사연
 let moderation = false;
 let tab = "recent";
 let tabChosen = false; // 처음 설정을 받으면 한 번만 탭을 골라요
 
 // ---------- 탭 ----------
 const TABS = { pending: ["tab-pending", "pending-panel"], recent: ["tab-recent", "recent-panel"], log: ["tab-log", "log-panel"] };
+if (STORY_ON) { // 사연 탭은 수정 이력 앞에
+  delete TABS.log;
+  TABS.story = ["tab-story", "story-panel"];
+  TABS.log = ["tab-log", "log-panel"];
+  $("tab-story").hidden = false;
+}
 function setTab(t) {
   tab = t;
   Object.entries(TABS).forEach(([k, [b, p]]) => {
@@ -421,7 +446,7 @@ function setTab(t) {
     $(b).tabIndex = k === t ? 0 : -1;
     $(p).hidden = k !== t;
   });
-  $("filters").hidden = !KINDS.length || t === "log";
+  $("filters").hidden = !KINDS.length || t === "log" || t === "story";
 }
 Object.entries(TABS).forEach(([k, [b]]) => $(b).addEventListener("click", () => setTab(k)));
 $("tab-pending").parentElement.addEventListener("keydown", (e) => {
@@ -602,7 +627,7 @@ const TYPE_TEXT = {
   },
   notice: {
     show: "공지 띄우기",
-    hint: "파란 배경으로 화면을 가득 채워요",
+    hint: "공지가 화면을 가득 채워요",
     placeholder: "예: 잠시 후 설명회가 시작됩니다. 자리에 앉아 주세요",
     help: "공지가 떠 있는 동안 QR은 숨고, 다른 메시지는 투명하게 뒤에서 떠다녀요. 보통 '고정'으로 띄웠다가 끝나면 숨기기를 누르세요."
   },
@@ -722,6 +747,7 @@ function rowEl(m) {
   if (m.notice) meta.append(el("span", "pill notice", m.noticeType === "qna" ? "질의응답 공지" : "전체 화면 공지"));
   else if (m.byStaff) meta.append(el("span", "pill staff", "운영진 작성"));
   if (m.edits > 0) meta.append(el("span", "pill edited", `수정됨 ${m.edits}`));
+  if (storyByMsg.has(m.id)) meta.append(el("span", "pill story", "💌 사연"));
   meta.append(el("span", "by", `${m.name || "익명"} · ${timeText(m.createdAt)}`));
   main.append(p, meta);
   if (shown !== (m.text || "")) {
@@ -840,15 +866,18 @@ const writerLabel = (m) => m.noticeType === "qna" ? "운영진 질의응답 공�
 $("export").addEventListener("click", async () => {
   try {
     const snap = await getDocs(query(collection(db, COL), orderBy("createdAt", "asc")));
+    const storyOf = new Map();
+    if (STORY_ON) (await getDocs(collection(db, STORY_COL))).forEach((d) => { const s = d.data(); storyOf.set(s.msgId, s.story); });
     const label = { live: "띄움", hidden: "숨김", pending: "대기" };
-    const head = ["보낸 시각", "작성", ...(KINDS.length ? ["종류"] : []), "이름", "원문", "화면 문구", "수정 횟수", "상태", "메시지 ID", "원래 메시지 ID"];
+    const head = ["보낸 시각", "작성", ...(KINDS.length ? ["종류"] : []), "이름", "원문", "화면 문구", ...(STORY_ON ? ["사연"] : []), "수정 횟수", "상태", "메시지 ID", "원래 메시지 ID"];
     const lines = [head.map(esc).join(",")];
     snap.forEach((d) => {
       const m = d.data();
       const shown = typeof m.shownText === "string" && m.shownText ? m.shownText : m.text;
       lines.push([
         fmtTime(m.createdAt), writerLabel(m), ...(KINDS.length ? [m.kind] : []),
-        m.name, m.text, m.noticeType === "qna" ? `Q. ${shown}` : shown, Number(m.edits) || 0, label[m.status] || m.status, d.id, m.sourceId || ""
+        m.name, m.text, m.noticeType === "qna" ? `Q. ${shown}` : shown, ...(STORY_ON ? [storyOf.get(d.id) || ""] : []),
+        Number(m.edits) || 0, label[m.status] || m.status, d.id, m.sourceId || ""
       ].map(esc).join(","));
     });
     downloadCsv(lines, "메시지");
@@ -883,17 +912,49 @@ wipe.addEventListener("click", async () => {
   try {
     const snap = await getDocs(collection(db, COL));
     const docs = snap.docs;
+    const storyDocs = STORY_ON ? (await getDocs(collection(db, STORY_COL))).docs : [];
+    for (let i = 0; i < storyDocs.length; i += 400) {
+      const b = writeBatch(db);
+      storyDocs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+      await b.commit();
+    }
     for (let i = 0; i < docs.length; i += 400) {
       const b = writeBatch(db);
       docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
       await b.commit();
     }
-    toast(`메시지 ${docs.length}개를 지웠어요`);
+    toast(storyDocs.length ? `메시지 ${docs.length}개와 사연 ${storyDocs.length}개를 지웠어요` : `메시지 ${docs.length}개를 지웠어요`);
   } catch (e) { explain(e); }
   wipe.disabled = false;
   wipe.classList.remove("armed");
   wipe.textContent = "메시지 모두 지우기";
 });
+
+// ---------- 사연 ----------
+function renderStories() {
+  if (!STORY_ON) return;
+  $("story-list").replaceChildren(...stories.map((s) => {
+    const li = el("li", "story-card");
+    const meta = el("div", "story-meta");
+    meta.append(el("b", "", s.name || "익명"), el("span", "", timeText(s.createdAt)), el("span", "", `${(s.story || "").length.toLocaleString("ko-KR")}자`));
+    li.append(meta);
+    const m = rowById(s.msgId);
+    if (m) li.append(el("p", "story-msg", `화면 메시지: “${currentShown(m)}”`));
+    li.append(el("p", "story-text", s.story || ""));
+    const acts = el("div", "story-actions");
+    const copy = el("button", "mini", "복사");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(s.story || ""); toast("사연을 복사했어요"); }
+      catch { toast("복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요"); }
+    });
+    acts.append(copy);
+    li.append(acts);
+    return li;
+  }));
+  $("story-empty").hidden = stories.length > 0;
+  $("n-story").textContent = stories.length;
+}
 
 // ---------- 로그인 ----------
 let unsubs = [];
@@ -909,6 +970,12 @@ function startListening() {
   unsubs.push(onSnapshot(query(collection(db, LOG_COL), orderBy("at", "desc"), limit(200)), (snap) => {
     logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderLogs();
+  }, explain));
+  if (STORY_ON) unsubs.push(onSnapshot(query(collection(db, STORY_COL), orderBy("createdAt", "desc"), limit(300)), (snap) => {
+    stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    storyByMsg = new Map(stories.map((s) => [s.msgId, s]));
+    renderStories();
+    render();
   }, explain));
   unsubs.push(onSnapshot(doc(db, "config", CFG_DOC), (snap) => {
     moderation = moderationFrom(snap);
