@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="common.css?v=20261130a">
+<link rel="stylesheet" href="common.css?v=20261219a">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 /* 대형 화면: 왼쪽 위 제목, 오른쪽 위 QR, 쪽지는 아래에서 떠올라 가운데에서 떠다녀요 */
@@ -118,6 +118,21 @@ body.idle,body.idle *{cursor:none}
   white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
   text-shadow:0 2px 28px rgba(0,0,0,.18);
 }
+/* 운영진이 고른 사연: 긴 글은 글자를 줄여 맞추고, 그래도 넘치면 천천히 위로 흘러가요 */
+.notice-scroll{max-width:min(1500px,100%);min-width:0}
+.notice-kicker{margin:0;font:700 clamp(15px,1.4vw,28px)/1.2 var(--f-ui);letter-spacing:.06em;color:var(--glow)}
+.notice-by{margin:0;font:600 clamp(16px,1.5vw,30px)/1.3 var(--f-ui);color:var(--nt,#fff);opacity:.85}
+.notice.story{padding:7vh 9vw;gap:clamp(12px,2vh,26px)}
+.notice.story .notice-scroll{width:min(1500px,100%);max-height:var(--story-box,62vh);overflow:hidden}
+.notice.story .notice-text{
+  font-family:var(--f-ui);font-weight:700;font-size:var(--story-size,3vw);line-height:1.62;
+  text-align:left;text-wrap:pretty;width:100%;max-width:none;
+}
+.notice.story.short .notice-text{text-align:center;text-wrap:balance}
+.notice.story.rolling .notice-scroll{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 93%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 93%,transparent)}
+.notice.story.rolling .notice-text{animation:storyRoll var(--roll-dur,40s) linear infinite}
+@keyframes storyRoll{0%,10%{transform:translateY(0)}90%,100%{transform:translateY(var(--roll-dist,0px))}}
+@media (prefers-reduced-motion:reduce){.notice.story.rolling .notice-text{animation-duration:calc(var(--roll-dur,40s) * 1.6)}}
 body.has-notice .notice-bg{opacity:1}
 body.has-notice .notice{opacity:1;transform:none}
 body.has-notice .masthead,body.has-notice .empty{opacity:0}
@@ -228,7 +243,18 @@ body.fs .ctrl{display:none}
 /* 공지: PPT의 '순서 제목' 장면처럼 — 초록 바탕은 그대로, 테두리·소나무·산은 보이게 */
 .theme-gsic .notice-bg{background:linear-gradient(90deg,rgba(12,60,29,.9) 7%,rgba(6,30,14,.95) 50%,rgba(12,60,29,.9) 92%)}
 .theme-gsic .notice-text{font-weight:800;color:#ffffff;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.theme-gsic .notice.story .notice-text{font-weight:700}
+.theme-gsic .notice.story .notice-text::after{display:none}
+.theme-gsic .notice-kicker::after{
+  content:"";display:block;width:min(22vw,420px);height:7px;margin:.7em auto 0;
+  background:radial-gradient(circle,var(--gold) 0 2.4px,transparent 3px) center/7px 7px no-repeat,
+             linear-gradient(90deg,transparent,var(--gold-soft) 18%,var(--gold-soft) 82%,transparent) center/100% 1px no-repeat;
+}
+.theme-gsic .notice-by{color:var(--title-cream)}
 .theme-gsic.has-notice .card .note{outline-color:transparent}
+.theme-gsic .d-hall,.theme-gsic .d-mtn{transition:opacity .8s ease}
+.theme-gsic.has-notice .d-hall{opacity:.16}   /* 공지·사연 글씨가 잘 보이게 명륜당·산을 흐리게 */
+.theme-gsic.has-notice .d-mtn{opacity:.28}
 .theme-gsic.has-notice .foot b{color:#fff}
 /* QR 크게 보기 */
 .theme-gsic .bigqr h2{font-weight:800;color:var(--title-cream)}
@@ -283,7 +309,9 @@ body.fs .ctrl{display:none}
   <div class="layer" id="layer" aria-label="메시지 월"></div>
   <div class="notice" id="notice" role="status" aria-live="polite" hidden>
     <span class="eyebrow" data-text="eyebrow">SKKU 정보통신대학원</span>
-    <p class="notice-text" id="notice-text"><span class="q-mark" id="notice-q" hidden>Q.</span><span id="notice-body"></span></p>
+    <p class="notice-kicker" id="notice-kicker" hidden>💌 보내 주신 사연</p>
+    <div class="notice-scroll" id="notice-scroll"><p class="notice-text" id="notice-text"><span class="q-mark" id="notice-q" hidden>Q.</span><span id="notice-body"></span></p></div>
+    <p class="notice-by" id="notice-by" hidden></p>
   </div>
 
   <p class="wall-note" id="wall-note" hidden></p>
@@ -330,9 +358,9 @@ body.fs .ctrl{display:none}
   }, 12000);
 </script>
 <script type="module">
-import { EVENT } from "./config.js?v=20261130a";
-import { configured, app, db, SDK, collection, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261130a";
-import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex } from "./shared.js?v=20261130a";
+import { EVENT } from "./config.js?v=20261219a";
+import { configured, app, db, SDK, collection, doc, query, where, orderBy, limit, onSnapshot, getCountFromServer } from "./firebase.js?v=20261219a";
+import { applyText, applyTheme, applyLogos, fill, participantUrl, drawQR, makeToast, COL, SHOW_MAX, NOTICE_COLORS, OPERATOR_EMAIL, authErrorText, kindIndex, STORY_ON, STORY_DOC } from "./shared.js?v=20261219a";
 
 window.__wallReady = true;
 applyTheme();
@@ -540,34 +568,95 @@ function scheduleSync() {
 }
 
 // ---------- 전체 화면 공지 ----------
-let notice = null; // { id, timer }
-function showNotice(id, d, life) {
-  if (notice) clearTimeout(notice.timer);
-  body.dataset.notice = NOTICE_COLORS.includes(d.noticeColor) ? d.noticeColor : "blue";
-  $("notice-body").textContent = shownOf(d);
-  $("notice-q").hidden = d.noticeType !== "qna";
+let notice = null; // 메시지 공지 { id, d, timer }
+let story = null;  // 운영진이 고른 사연 { text, name } — 떠 있는 동안은 공지보다 먼저 보여요
+function paintNotice() {
   const el = $("notice");
+  if (!story && !notice) {
+    body.classList.remove("has-notice");
+    setTimeout(() => {
+      if (notice || story) return;
+      el.hidden = true;
+      el.classList.remove("story", "rolling", "short");
+      delete body.dataset.notice;
+    }, 900);
+    return;
+  }
+  if (story) {
+    body.dataset.notice = "blue";
+    $("notice-q").hidden = true;
+    $("notice-body").textContent = story.text;
+    $("notice-kicker").hidden = false;
+    $("notice-by").textContent = story.name ? `— ${story.name}` : "";
+    $("notice-by").hidden = !story.name;
+    el.classList.add("story");
+  } else {
+    const d = notice.d;
+    body.dataset.notice = NOTICE_COLORS.includes(d.noticeColor) ? d.noticeColor : "blue";
+    $("notice-body").textContent = shownOf(d);
+    $("notice-q").hidden = d.noticeType !== "qna";
+    $("notice-kicker").hidden = true;
+    $("notice-by").hidden = true;
+    el.classList.remove("story", "rolling", "short");
+  }
   el.hidden = false;
   void el.offsetWidth; // 숨김을 푼 뒤 한 박자 쉬고 서서히 나타나게
   body.classList.add("has-notice");
-  notice = { id, timer: Number.isFinite(life) ? setTimeout(() => clearNotice(id), life) : null };
+  if (story) fitStory();
+}
+// 사연 글자 크기 맞추기: 크게 시작해서 화면에 들어올 때까지 줄이고, 최소 크기에서도 넘치면 천천히 흘려요
+function fitStory() {
+  const el = $("notice"), text = $("notice-text");
+  if (!story || !el.classList.contains("story")) return;
+  el.classList.remove("rolling", "short");
+  const box = Math.round(innerHeight * 0.6);
+  el.style.setProperty("--story-box", box + "px");
+  const min = Math.max(20, innerWidth * 0.0165);
+  let size = Math.min(innerWidth * 0.036, 84);
+  for (let i = 0; i < 40; i++) {
+    el.style.setProperty("--story-size", size + "px");
+    if (text.offsetHeight <= box || size <= min) break;
+    size = Math.max(min, size * 0.93);
+  }
+  if (text.offsetHeight <= size * 1.62 * 3.3) el.classList.add("short");
+  const over = text.offsetHeight - box;
+  if (over > 4) {
+    el.style.setProperty("--roll-dist", -over + "px");
+    el.style.setProperty("--roll-dur", Math.max(16, over / 24 / 0.8).toFixed(1) + "s"); // 1초에 약 24px
+    el.classList.add("rolling");
+  }
+}
+addEventListener("resize", () => { clearTimeout(fitStory.t); fitStory.t = setTimeout(fitStory, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitStory());
+function showNotice(id, d, life) {
+  if (notice) clearTimeout(notice.timer);
+  notice = { id, d, timer: Number.isFinite(life) ? setTimeout(() => clearNotice(id), life) : null };
+  paintNotice();
 }
 function clearNotice(id) {
   if (!notice || (id && notice.id !== id)) return;
   clearTimeout(notice.timer);
   notice = null;
-  body.classList.remove("has-notice");
-  setTimeout(() => {
-    if (notice) return;
-    $("notice").hidden = true;
-    delete body.dataset.notice;
-  }, 900);
+  paintNotice();
+}
+function watchStory() {
+  if (!STORY_ON) return;
+  onSnapshot(doc(db, "config", STORY_DOC), (snap) => {
+    const d = snap.exists() ? snap.data() : null;
+    const next = d && d.on === true && typeof d.text === "string" && d.text.trim()
+      ? { text: d.text, name: typeof d.name === "string" && d.name !== "익명" ? d.name : "", key: String(d.storyId || "") + ":" + (d.at && d.at.toMillis ? d.at.toMillis() : 0) }
+      : null;
+    if ((next && next.key) === (story && story.key)) return;
+    story = next;
+    paintNotice();
+  }, (e) => console.error(e));
 }
 
 let started = false;
 function start() {
   if (started) return;
   started = true;
+  watchStory();
   const q = query(collection(db, COL), orderBy("liveAt", "desc"), limit(40));
   onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
     setConn(snap.metadata.fromCache ? "wait" : "live", snap.metadata.fromCache ? "다시 연결 중…" : "실시간 연결됨");
@@ -582,7 +671,7 @@ function start() {
       const key = id + ":" + d.liveAt.toMillis();
       if (handled.has(key)) {
         refreshText(id, d);
-        if (notice && notice.id === id) $("notice-body").textContent = shownOf(d);
+        if (notice && notice.id === id) { notice.d = d; if (!story) $("notice-body").textContent = shownOf(d); }
         continue;
       }
       handled.add(key);

@@ -1,5 +1,5 @@
 // 세 화면이 같이 쓰는 도구 (고칠 필요 없어요)
-import { EVENT } from "./config.js?v=20261130a";
+import { EVENT } from "./config.js?v=20261219a";
 
 export const COLORS = ["cream", "apricot", "mint", "sky", "lilac"];
 
@@ -11,6 +11,8 @@ export const SHOW_MAX = 200;           // 화면에 띄울 수 있는 최대 글
 // 사연: 화면에는 뜨지 않고 운영진만 읽는 긴 글 (config.js의 story: true 일 때만)
 export const STORY_ON = EVENT.story === true;
 export const STORY_COL = COL + "_stories";
+export const STORY_DOC = CFG_DOC + "_story"; // 운영진이 고른 사연을 대형 화면에 띄우는 설정 문서
+export const STORY_ONLY_TEXT = (typeof EVENT.storyOnlyNote === "string" && EVENT.storyOnlyNote.trim()) || "💌 사연을 보냈어요";
 export const STORY_MAX = 20000;        // 사실상 제한 없음 (A4 10장 이상). 보안 규칙과 같은 값
 export const NOTICE_COLORS = ["blue", "amber", "cream", "green", "wine"];
 export const NOTICE_NAMES = { blue: "삼성 블루", amber: "주황", cream: "크림", green: "초록", wine: "와인" };

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="common.css?v=20261130a">
+<link rel="stylesheet" href="common.css?v=20261219a">
 <style>
 /* 참여 화면: 폰 한 장 크기. 위는 밤하늘 제목, 아래는 종이 한 장 */
 body{min-height:100vh;min-height:100dvh;background:var(--sky-bg)}
@@ -146,7 +146,7 @@ body.theme-gsic{position:relative;overflow-x:hidden}
           <label for="story" id="story-label">사연으로 남기고 싶은 말 (선택)</label>
           <span class="count" id="story-count">0자</span>
         </div>
-        <p class="guide" id="story-guide">글자 수 제한 없이 마음껏 적어 주세요. 사연은 대형 화면에 뜨지 않고, 사연 소개 시간에 소개될 수 있어요.</p>
+        <p class="guide" id="story-guide">글자 수 제한 없이 마음껏 적어 주세요. 운영진이 고른 사연은 사연 소개 시간에 대형 화면에 소개될 수 있어요.</p>
         <textarea class="story" id="story" rows="5" maxlength="20000" aria-describedby="story-guide" placeholder="전하고 싶은 이야기를 자유롭게 적어 주세요"></textarea>
       </div>
       <fieldset class="kinds" id="kinds" hidden>
@@ -196,9 +196,9 @@ body.theme-gsic{position:relative;overflow-x:hidden}
   }, 10000);
 </script>
 <script type="module">
-import { EVENT } from "./config.js?v=20261130a";
-import { configured, db, collection, doc, getDoc, writeBatch, serverTimestamp } from "./firebase.js?v=20261130a";
-import { applyText, applyTheme, applyLogos, fill, COLORS, COL, CFG_DOC, KINDS, moderationFrom, withTimeout, STORY_ON, STORY_COL, STORY_MAX } from "./shared.js?v=20261130a";
+import { EVENT } from "./config.js?v=20261219a";
+import { configured, db, collection, doc, getDoc, writeBatch, serverTimestamp } from "./firebase.js?v=20261219a";
+import { applyText, applyTheme, applyLogos, fill, COLORS, COL, CFG_DOC, KINDS, moderationFrom, withTimeout, STORY_ON, STORY_COL, STORY_MAX, STORY_ONLY_TEXT } from "./shared.js?v=20261219a";
 
 window.__wallReady = true;
 applyTheme();
@@ -265,7 +265,7 @@ if (STORY_ON) {
   if (cfgStr("storyGuide")) $("story-guide").textContent = cfgStr("storyGuide");
   if (cfgStr("storyPlaceholder")) storyIn.placeholder = cfgStr("storyPlaceholder");
   $("story-field").hidden = false;
-  storyIn.addEventListener("input", () => { errorEl.hidden = true; growStory(); });
+  storyIn.addEventListener("input", () => { errorEl.hidden = true; growStory(); sync(); });
   growStory();
 }
 
@@ -275,9 +275,14 @@ if (!configured) {
   $("notready-msg").textContent = "운영진: config.js 파일에 Firebase 설정을 붙여넣으면 시작돼요.";
 }
 
+let sending = false;
+// 메시지나 사연 중 하나만 있어도 보낼 수 있어요 (사연만 쓰면 버튼이 '사연 보내기'로 바뀌어요)
 function sync() {
   countEl.textContent = `${msgIn.value.length}/${MAX}`;
-  sendBtn.disabled = msgIn.value.trim().length === 0;
+  const hasMsg = msgIn.value.trim().length > 0;
+  const hasStory = STORY_ON && storyIn.value.trim().length > 0;
+  sendBtn.disabled = !hasMsg && !hasStory;
+  if (!sending) sendBtn.textContent = !hasMsg && hasStory ? "사연 보내기" : "화면에 띄우기";
 }
 msgIn.addEventListener("input", () => { errorEl.hidden = true; sync(); });
 sync();
@@ -302,11 +307,12 @@ function blocked(text) {
   return words.some((w) => w && flat.includes(String(w).replace(/\s+/g, "").toLowerCase()));
 }
 
-let sending = false;
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (sending || !configured) return;
-  const text = msgIn.value.trim().slice(0, MAX);
+  const story = STORY_ON ? storyIn.value.trim().slice(0, STORY_MAX) : "";
+  // 메시지 없이 사연만 쓰면, 대형 화면에는 '💌 사연을 보냈어요' 쪽지가 떠요 (사연 내용은 안 보여요)
+  const text = msgIn.value.trim().slice(0, MAX) || (story ? STORY_ONLY_TEXT.slice(0, MAX) : "");
   if (!text) return;
   if (blocked(text) || blocked(nameIn.value)) {
     showError("쓸 수 없는 단어가 들어 있어요. 다른 말로 바꿔 주세요.");
@@ -317,7 +323,6 @@ form.addEventListener("submit", async (e) => {
   const color = picked && COLORS.includes(picked.value) ? picked.value : "cream";
   const kindEl = form.querySelector('input[name="kind"]:checked');
   const kind = KINDS.length ? (kindEl ? kindEl.value : KINDS[0]) : "";
-  const story = STORY_ON ? storyIn.value.trim().slice(0, STORY_MAX) : "";
 
   sending = true;
   sendBtn.disabled = true;
